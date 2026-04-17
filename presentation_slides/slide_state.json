@@ -1,0 +1,108 @@
+{
+  "project_info": {
+    "title": "AdGame Pro : Révolutionner l'Engagement Client par la Gamification",
+    "created": 1775908787.8864913,
+    "last_updated": 1775908909.8812485,
+    "total_slides": 8
+  },
+  "slides": [
+    {
+      "id": "intro_slide",
+      "state": "edited",
+      "pageNum": 1
+    },
+    {
+      "id": "problem_slide",
+      "state": "edited",
+      "pageNum": 2
+    },
+    {
+      "id": "innovation_slide",
+      "state": "edited",
+      "pageNum": 3
+    },
+    {
+      "id": "partner_benefit_slide",
+      "state": "edited",
+      "pageNum": 4
+    },
+    {
+      "id": "roi_slide",
+      "state": "edited",
+      "pageNum": 5
+    },
+    {
+      "id": "growth_slide",
+      "state": "edited",
+      "pageNum": 6
+    },
+    {
+      "id": "commercial_arguments_slide",
+      "state": "edited",
+      "pageNum": 7
+    },
+    {
+      "id": "conclusion_slide",
+      "state": "edited",
+      "pageNum": 8
+    }
+  ],
+  "outline": [
+    {
+      "id": "intro_slide",
+      "title": "AdGame Pro : Révolutionner l'Engagement Client par la Gamification",
+      "summary": "AdGame Pro est une plateforme de marketing gamifiée conçue pour transformer le marketing passif en une expérience client active et ludique, s'appuyant sur une identité visuelle dynamique inspirée de TikTok.",
+      "image_plan": "Use a suitable image if needed",
+      "slide_template_key": ""
+    },
+    {
+      "id": "problem_slide",
+      "title": "La gamification résout le problème de la saturation publicitaire",
+      "summary": "Face à l'indifférence croissante envers la publicité traditionnelle, AdGame Pro crée un lien émotionnel fort par l'interaction, transformant la réception passive en participation active.",
+      "image_plan": "Use a suitable image if needed",
+      "slide_template_key": ""
+    },
+    {
+      "id": "innovation_slide",
+      "title": "Une suite complète d'innovations technologiques pour l'engagement",
+      "summary": "Présentation des outils de gamification (roue, quiz, scratch), de la publicité ciblée intégrée, et de l'analyse en temps réel via des tableaux de bord intuitifs.",
+      "image_plan": "Use a suitable image if needed",
+      "slide_template_key": ""
+    },
+    {
+      "id": "partner_benefit_slide",
+      "title": "Les partenaires bénéficient d'une visibilité et d'un engagement accrus",
+      "summary": "AdGame Pro offre une visibilité élargie, une collecte de données comportementales précieuses et une différenciation concurrentielle nette par l'innovation.",
+      "image_plan": "Use a suitable image if needed",
+      "slide_template_key": ""
+    },
+    {
+      "id": "roi_slide",
+      "title": "Maximisez votre ROI grâce à des données actionnables",
+      "summary": "Utilisation de métriques précises pour optimiser les budgets et d'un système de récompenses (AdCoins) pour stimuler la consommation et la fidélité.",
+      "image_plan": "Use a suitable image if needed",
+      "slide_template_key": ""
+    },
+    {
+      "id": "growth_slide",
+      "title": "AdGame Pro : Un gain tangible en croissance et fidélité",
+      "summary": "Accélération de l'acquisition client, renforcement de la fidélisation et modernisation de l'image de marque pour une croissance durable.",
+      "image_plan": "Use a suitable image if needed",
+      "slide_template_key": ""
+    },
+    {
+      "id": "commercial_arguments_slide",
+      "title": "Arguments commerciaux : \"Ne vendez plus, engagez !\"",
+      "summary": "Synthèse d'arguments percutants axés sur la transformation des clients en joueurs, l'utilisation de données réelles et l'impact mémorable de l'expérience.",
+      "image_plan": "Use a suitable image if needed",
+      "slide_template_key": ""
+    },
+    {
+      "id": "conclusion_slide",
+      "title": "AdGame Pro est votre partenaire stratégique pour l'avenir",
+      "summary": "Invitation à rejoindre la révolution de la gamification marketing avec une solution scalable et robuste. AdGame Pro : Jouez, Gagnez, Vivez.",
+      "image_plan": "Use a suitable image if needed",
+      "slide_template_key": ""
+    }
+  ]
+}

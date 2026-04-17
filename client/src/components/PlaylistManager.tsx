@@ -1,0 +1,200 @@
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { trpc } from "@/lib/trpc";
+import { toast } from "sonner";
+import { Plus, Trash2, GripVertical, Tv, CheckCircle2 } from "lucide-react";
+
+export default function PlaylistManager() {
+  const [selectedCityId, setSelectedCityId] = useState(null);
+  const [selectedAdId, setSelectedAdId] = useState(null);
+
+  // Queries
+  const { data: cities } = trpc.cities.list.useQuery();
+  const { data: playlist, refetch: refetchPlaylist } = trpc.broadcast.getPlaylistByCity.useQuery(
+    { cityId: selectedCityId ?? 0 },
+    { enabled: !!selectedCityId }
+  );
+  const { data: approvedAds } = trpc.ads.list.useQuery({ limit: 100 });
+
+  // Mutations
+  const ensurePlaylist = trpc.broadcast.ensurePlaylist.useMutation({
+    onSuccess: () => {
+      toast.success("Playlist créée/activée");
+      if (selectedCityId) refetchPlaylist();
+    },
+  });
+
+  const addAdToPlaylist = trpc.broadcast.addAdToPlaylist.useMutation({
+    onSuccess: () => {
+      toast.success("Publicité ajoutée à la playlist");
+      setSelectedAdId(null);
+      if (selectedCityId) refetchPlaylist();
+    },
+    onError: (err) => {
+      toast.error(err.message || "Erreur lors de l'ajout");
+    },
+  });
+
+  const removeAdFromPlaylist = trpc.broadcast.removeAdFromPlaylist.useMutation({
+    onSuccess: () => {
+      toast.success("Publicité supprimée de la playlist");
+      if (selectedCityId) refetchPlaylist();
+    },
+  });
+
+  const reorderPlaylist = trpc.broadcast.reorderPlaylist.useMutation({
+    onSuccess: () => {
+      toast.success("Playlist réorganisée");
+      if (selectedCityId) refetchPlaylist();
+    },
+  });
+
+  const handleSelectCity = (cityId) => {
+    setSelectedCityId(cityId);
+    ensurePlaylist.mutate({ cityId });
+  };
+
+  const handleAddAd = () => {
+    if (!selectedCityId || !playlist || !selectedAdId) return;
+    addAdToPlaylist.mutate({ playlistId: playlist.id, adId: selectedAdId });
+  };
+
+  const handleMoveUp = (index) => {
+    if (!playlist || index === 0) return;
+    const items = [...playlist.items];
+    [items[index - 1], items[index]] = [items[index], items[index - 1]];
+    reorderPlaylist.mutate({
+      playlistId: playlist.id,
+      items: items.map((item, i) => ({ adId: item.adId, order: i + 1 })),
+    });
+  };
+
+  const handleMoveDown = (index) => {
+    if (!playlist || index === playlist.items.length - 1) return;
+    const items = [...playlist.items];
+    [items[index], items[index + 1]] = [items[index + 1], items[index]];
+    reorderPlaylist.mutate({
+      playlistId: playlist.id,
+      items: items.map((item, i) => ({ adId: item.adId, order: i + 1 })),
+    });
+  };
+
+  const approvedOnlyAds = (approvedAds ?? []).filter((ad) => ad.status === "approved");
+
+  return (
+    <div className="space-y-6">
+      {/* City Selection */}
+      
+        <CardHeader className="pb-3">
+          <CardTitle className="flex items-center gap-2">
+            <Tv className="h-5 w-5" />
+            Sélectionner une ville
+          </CardTitle>
+        </CardHeader>
+        
+          <Select value={selectedCityId?.toString() || ""} onValueChange={(val) => handleSelectCity(Number(val))}>
+            
+              <SelectValue placeholder="Choisir une ville..." />
+            </SelectTrigger>
+            
+              {(cities ?? []).map((city) => (
+                <SelectItem key={city.id} value={city.id.toString()}>
+                  {city.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </CardContent>
+      </Card>
+
+      {/* Playlist Editor */}
+      {selectedCityId && playlist && (
+        
+          <CardHeader className="pb-3 flex-row items-center justify-between">
+            Playlist de {cities?.find((c) => c.id === selectedCityId)?.name}</CardTitle>
+            <Badge className="bg-blue-100 text-blue-700">{playlist.items.length} pub(s)</Badge>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {/* Add Ad to Playlist */}
+            <div className="flex gap-2">
+              <Select value={selectedAdId?.toString() || ""} onValueChange={(val) => setSelectedAdId(Number(val))}>
+                <SelectTrigger className="flex-1">
+                  <SelectValue placeholder="Ajouter une publicité..." />
+                </SelectTrigger>
+                
+                  {approvedOnlyAds.map((ad) => (
+                    <SelectItem key={ad.id} value={ad.id.toString()}>
+                      {ad.title} ({ad.duration}s)
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Button onClick={handleAddAd} disabled={!selectedAdId} size="sm">
+                <Plus className="h-4 w-4 mr-1" />
+                Ajouter
+              </Button>
+            </div>
+
+            {/* Playlist Items */}
+            {playlist.items.length === 0 ? (
+              <p className="text-sm text-gray-500 py-4 text-center">Aucune publicité dans cette playlist</p>
+            ) : (
+              <div className="space-y-2">
+                {playlist.items.map((item, index) => (
+                  <div key={item.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg border">
+                    <div className="flex items-center gap-3 flex-1 min-w-0">
+                      <GripVertical className="h-4 w-4 text-gray-400 shrink-0" />
+                      <div className="min-w-0">
+                        <p className="font-medium text-sm">{item.ad.title}</p>
+                        <p className="text-xs text-gray-500">
+                          {item.ad.duration}s • {item.ad.partner?.name}
+                        </p>
+                      </div>
+                      <Badge className="bg-green-100 text-green-700 shrink-0">#{item.order}</Badge>
+                    </div>
+                    <div className="flex gap-1 shrink-0">
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        className="h-7 w-7 p-0"
+                        onClick={() => handleMoveUp(index)}
+                        disabled={index === 0}
+                      >
+                        ↑
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        className="h-7 w-7 p-0"
+                        onClick={() => handleMoveDown(index)}
+                        disabled={index === playlist.items.length - 1}
+                      >
+                        ↓
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        className="h-7 w-7 p-0 text-red-500"
+                        onClick={() => {
+                          if (confirm("Supprimer cette publicité de la playlist ?")) {
+                            removeAdFromPlaylist.mutate({ playlistItemId: item.id });
+                          }
+                        }}
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </Button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      )}
+    </div>
+  );
+}

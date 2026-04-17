@@ -1,0 +1,36 @@
+{
+  "name": "adgame-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node server/index.js",
+    "start": "node server/index.js",
+    "postinstall": "prisma generate",
+    "db:generate": "prisma generate",
+    "db:push": "prisma db push",
+    "db:seed": "node server/seed.js",
+    "db:studio": "prisma studio",
+    "build": "echo 'Backend is already in JavaScript. Skipping build step.'",
+    "test": "node test_features.js"
+  },
+  "dependencies": {
+    "@prisma/client": "^5.22.0",
+    "@trpc/server": "^11.0.0",
+    "bcryptjs": "^2.4.3",
+    "bullmq": "^5.73.2",
+    "cloudinary": "^2.9.0",
+    "cookie-parser": "^1.4.6",
+    "cors": "^2.8.5",
+    "express": "^4.18.2",
+    "express-rate-limit": "^8.3.1",
+    "helmet": "^8.1.0",
+    "ioredis": "^5.10.1",
+    "multer": "^2.1.1",
+    "nodemailer": "^8.0.5",
+    "openai": "^6.34.0",
+    "prisma": "^5.22.0",
+    "superjson": "^2.2.1",
+    "zod": "^3.22.4"
+  }
+}

@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      .slide-container { 
+        width: 1280px; 
+        min-height: 720px; 
+        background: #0a0a0f; 
+        color: #F3F4F6; 
+        font-family: 'DM Sans', sans-serif;
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+      }
+      
+      /* Kinetic Background Elements */
+      .bg-glow {
+        position: absolute;
+        width: 800px;
+        height: 800px;
+        background: radial-gradient(circle, rgba(0, 245, 255, 0.1) 0%, transparent 70%);
+        filter: blur(80px);
+        z-index: 0;
+      }
+      
+      .bg-line-accent {
+        position: absolute;
+        width: 150%;
+        height: 4px;
+        background: linear-gradient(90deg, transparent, #FF2D6B, transparent);
+        transform: rotate(15deg);
+        top: 60%;
+        z-index: 0;
+        opacity: 0.4;
+      }
+
+      .content-wrapper {
+        position: relative;
+        z-index: 10;
+        text-align: center;
+        max-width: 1000px;
+      }
+
+      h2 {
+        font-family: 'Syne', sans-serif;
+        font-size: 42px;
+        font-weight: 800;
+        font-style: italic;
+        color: #00F5FF;
+        text-transform: uppercase;
+        letter-spacing: -1px;
+        margin-bottom: 40px;
+        transform: skewX(-5deg);
+      }
+
+      .slogan-box {
+        margin-bottom: 60px;
+      }
+
+      .main-slogan {
+        font-family: 'Syne', sans-serif;
+        font-size: 96px;
+        font-weight: 900;
+        font-style: italic;
+        line-height: 1;
+        text-transform: uppercase;
+        letter-spacing: -3px;
+        transform: skewX(-5deg);
+        background: linear-gradient(135deg, #FF2D6B 0%, #8B5CF6 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        display: block;
+      }
+
+      .sub-slogan {
+        font-size: 32px;
+        font-weight: 500;
+        color: #FFE033;
+        margin-top: 10px;
+        letter-spacing: 4px;
+        text-transform: uppercase;
+      }
+
+      .feature-grid {
+        display: flex;
+        gap: 40px;
+        margin-top: 40px;
+      }
+
+      .feature-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 20px;
+        font-weight: 500;
+        color: rgba(243, 244, 246, 0.8);
+      }
+
+      .feature-icon {
+        color: #00F5FF;
+        font-size: 24px;
+      }
+
+      .cta-text {
+        position: absolute;
+        bottom: 60px;
+        font-size: 24px;
+        font-weight: 700;
+        color: #F3F4F6;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+      }
+
+      .cta-line {
+        width: 100px;
+        height: 2px;
+        background: #FF2D6B;
+        margin: 15px auto 0;
+      }
+    </style>
+</head>
+<body>
+    <div class="slide-container">
+        <div class="bg-glow"></div>
+        <div class="bg-line-accent"></div>
+        
+        <div class="content-wrapper">
+            <h2>AdGame Pro est votre partenaire stratégique pour l'avenir</h2>
+            
+            <div class="slogan-box">
+                <span class="main-slogan">Jouez. Gagnez. Vivez.</span>
+                <div class="sub-slogan">Rejoignez la révolution</div>
+            </div>
+
+            <div class="feature-grid">
+                <div class="feature-item">
+                    <i class="fas fa-shield-alt feature-icon"></i>
+                    <span>Solution Scalable</span>
+                </div>
+                <div class="feature-item">
+                    <i class="fas fa-chart-bar feature-icon"></i>
+                    <span>Impact Mesurable</span>
+                </div>
+                <div class="feature-item">
+                    <i class="fas fa-lightbulb feature-icon"></i>
+                    <span>Innovation Continue</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="cta-text">
+            Prêt à transformer votre marketing ?
+            <div class="cta-line"></div>
+        </div>
+    </div>
+</body>
+</html>

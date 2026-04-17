@@ -1,0 +1,842 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "debian-openssl-3.0.x", "linux-musl-openssl-3.0.x"]
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model User {
+  id                  Int                  @id @default(autoincrement())
+  name                String
+  email               String               @unique
+  passwordHash        String
+  role                UserRole             @default(user)
+  phone               String?
+  isValidated         Boolean              @default(true)
+  isBlocked           Boolean              @default(false)
+  adCoins             Int                  @default(0)
+  totalEarned         Int                  @default(0)
+  streak              Int                  @default(0)
+  lastActiveDate      DateTime?
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
+  adImpressions       AdImpression[]
+  adWatchLogs         AdWatchLog[]
+  referralCode      String?   @unique
+  referredBy        String?
+  referralCount     Int       @default(0)
+  referralCoins     Int       @default(0)
+  isAmbassador      Boolean   @default(false)
+  referrerEvents  ReferralEvent[] @relation("ReferrerEvents")
+  referredEvents  ReferralEvent[] @relation("ReferredEvents")
+  shareEvents     ShareEvent[]
+  messagesFrom        Message[]            @relation("MessageFrom")
+  messagesTo          Message[]            @relation("MessageTo")
+  notifications       Notification[]
+  participations      Participation[]
+  partner             Partner?
+  resetTokens         PasswordResetToken[]
+  paymentTransactions PaymentTransaction[]
+  reservationsUser    Reservation[]        @relation("ReservationUser")
+  rewardRedemptions   RewardRedemption[]   @relation("RewardUser")
+  sessions            Session[]
+  subscription        Subscription?
+  box                 Box?
+
+  @@map("users")
+}
+
+model Session {
+  id        String   @id
+  userId    Int
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("sessions")
+}
+
+model PasswordResetToken {
+  id        String   @id
+  userId    Int
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("password_reset_tokens")
+}
+
+model City {
+  id                 Int                 @id @default(autoincrement())
+  name               String              @unique
+  countryCode        String              @default("TN")
+  isForeignCity      Boolean             @default(false)
+  isAvailable        Boolean             @default(true)
+  region             String?
+  adCities           AdCity[]
+  adDeliveries       AdDelivery[]
+  adImpressions      AdImpression[]
+  boxes              Box[]
+  broadcastPlaylists BroadcastPlaylist[]
+  gameCities         GameCity[]
+  contentPlaybacks   ContentPlayback[]
+
+  @@map("cities")
+}
+
+model Game {
+  id                     Int               @id @default(autoincrement())
+  title                  String
+  description            String            @default("")
+  type                   GameType          @default(qr_code)
+  status                 GameStatus        @default(pending)
+  partnerId              Int
+  startDate              DateTime
+  endDate                DateTime
+  maxParticipations      Int               @default(1000)
+  participationFrequency String            @default("once")
+  winCondition           String            @default("random")
+  lots                   Json              @default("[]")
+  associatedAdId         Int?
+  displayFrequency       String            @default("30min")
+  totalParticipations    Int               @default(0)
+  qrCodeUrl              String?
+  wheelConfig            Json?
+  videoUrl               String?
+  rejectionReason        String?
+  pointsOnParticipation  Int               @default(10)
+  pointsOnWin            Int               @default(100)
+  config                 Json              @default("{}")
+  isActive               Boolean           @default(true)
+  createdAt              DateTime          @default(now())
+  updatedAt              DateTime          @updatedAt
+  gameCities             GameCity[]
+  qrTokens               GameQrToken[]
+  associatedAd           Ad?               @relation(fields: [associatedAdId], references: [id])
+  partner                Partner           @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+  luckyDrawResults       LuckyDrawResult[]
+  participations         Participation[]
+
+  @@index([partnerId])
+  @@index([status])
+  @@map("games")
+}
+
+model GameQrToken {
+  id           Int       @id @default(autoincrement())
+  gameId       Int
+  token        String    @unique
+  usedAt       DateTime?
+  usedByUserId Int?
+  createdAt    DateTime  @default(now())
+  game         Game      @relation(fields: [gameId], references: [id], onDelete: Cascade)
+
+  @@index([gameId])
+  @@map("game_qr_tokens")
+}
+
+model GameCity {
+  gameId Int
+  cityId Int
+  city   City @relation(fields: [cityId], references: [id], onDelete: Cascade)
+  game   Game @relation(fields: [gameId], references: [id], onDelete: Cascade)
+
+  @@id([gameId, cityId])
+  @@map("game_cities")
+}
+
+model Ad {
+  id             Int              @id @default(autoincrement())
+  title          String
+  partnerId      Int
+  status         AdStatus         @default(pending)
+  mediaUrl       String
+  duration       Int
+  totalPrice     Float            @default(0)
+  paymentStatus  PaymentStatus    @default(unpaid)
+  invoiceId      Int?
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+  broadcastLogs  AdBroadcastLog[]
+  adCities       AdCity[]
+  adDeliveries   AdDelivery[]
+  impressions    AdImpression[]
+  invoice        Invoice?         @relation(fields: [invoiceId], references: [id])
+  partner        Partner          @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+  broadcastItems BroadcastItem[]
+  gamesLinked    Game[]
+
+  @@index([partnerId])
+  @@index([status])
+  @@map("ads")
+}
+
+model AdCity {
+  adId   Int
+  cityId Int
+  ad     Ad   @relation(fields: [adId], references: [id], onDelete: Cascade)
+  city   City @relation(fields: [cityId], references: [id], onDelete: Cascade)
+
+  @@id([adId, cityId])
+  @@map("ad_cities")
+}
+
+model AdDelivery {
+  id           Int       @id @default(autoincrement())
+  adId         Int
+  cityId       Int
+  impressions  Int       @default(0)
+  lastPlayedAt DateTime?
+  weight       Float     @default(1.0)
+  boost        Float     @default(1.0)
+  disabled     Boolean   @default(false)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  ad           Ad        @relation(fields: [adId], references: [id], onDelete: Cascade)
+  city         City      @relation(fields: [cityId], references: [id], onDelete: Cascade)
+
+  @@unique([adId, cityId])
+  @@index([cityId, disabled])
+  @@map("ad_deliveries")
+}
+
+model AdImpression {
+  id           Int      @id @default(autoincrement())
+  adId         Int
+  userId       Int?
+  cityId       Int?
+  sessionToken String   @unique
+  watchedSec   Int      @default(0)
+  completed    Boolean  @default(false)
+  source       String   @default("app")
+  createdAt    DateTime @default(now())
+  ad           Ad       @relation(fields: [adId], references: [id], onDelete: Cascade)
+  city         City?    @relation(fields: [cityId], references: [id])
+  user         User?    @relation(fields: [userId], references: [id])
+
+  @@index([adId])
+  @@index([createdAt])
+  @@map("ad_impressions")
+}
+
+model Participation {
+  id                  Int                 @id @default(autoincrement())
+  userId              Int
+  gameId              Int
+  status              ParticipationStatus @default(pending)
+  participationNumber String              @unique
+  lotWon              String?
+  qrScreenshot        String?
+  pointsEarned        Int                 @default(0)
+  watchedAd           Boolean             @default(false)
+  qrToken             String?             @unique
+  createdAt           DateTime            @default(now())
+  game                Game                @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  user                User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, gameId], name: "unique_user_game_once")
+  @@index([gameId])
+  @@index([userId])
+  @@map("participations")
+}
+
+model Offer {
+  id          Int       @id @default(autoincrement())
+  partnerId   Int
+  title       String
+  description String?
+  conditions  String?
+  type        OfferType @default(percentage)
+  discount    Float     @default(0)
+  promoCode   String    @unique
+  badgeText   String?
+  startDate   DateTime
+  endDate     DateTime
+  usageCount  Int       @default(0)
+  usageLimit  Int?
+  expiresAt     DateTime?
+  isFlashDeal   Boolean   @default(false)
+  maxWinners    Int       @default(20)
+  winnersCount  Int       @default(0)
+  radiusKm      Float     @default(5.0)
+  isActive    Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  partner     Partner   @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+
+  @@index([partnerId])
+  @@index([isActive, endDate])
+  @@map("offers")
+}
+
+model Partner {
+  id               Int                     @id @default(autoincrement())
+  userId           Int                     @unique
+  businessName     String
+  businessType     String                  @default("")
+  address          String                  @default("")
+  city             String                  @default("")
+  latitude         Float                   @default(36.8190)
+  longitude        Float                   @default(10.1658)
+  category         String                  @default("")
+  phone            String                  @default("")
+  email            String?
+  website          String?
+  facebook         String?
+  instagram        String?
+  tiktok           String?
+  openingHours     Json?
+  tagline          String?
+  description      String?
+  photos           Json                    @default("[]")
+  services         Json                    @default("[]")
+  coverPhoto       String?
+  openaiKey        String?
+  rating           Float                   @default(5.0)
+  reviewCount      Int                     @default(0)
+  isActive         Boolean                 @default(true)
+  isOpen           Boolean                 @default(true)
+  acceptsAdCoins   Boolean                 @default(false)
+  coinDiscountPct  Float                   @default(0)
+  validationStatus PartnerValidationStatus @default(pending)
+  validatedById    Int?
+  validatedAt      DateTime?
+  rejectionReason  String?
+  createdAt        DateTime                @default(now())
+  updatedAt        DateTime                @updatedAt
+  ads              Ad[]
+  autoReplyConfig  AutoReplyConfig?
+  boxes            Box[]
+  games            Game[]
+  invoices         Invoice[]
+  offers           Offer[]
+  user             User                    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  reservations     Reservation[]
+  rewards          Reward[]
+  socialPosts      SocialPost[]
+
+  @@map("partners")
+}
+
+model Box {
+  id              Int       @id @default(autoincrement())
+  name            String
+  serial          String    @unique @default("")
+  model           String?
+  ipAddress       String?
+  cityId          Int
+  partnerId       Int?
+  userId          Int?      @unique
+  status          BoxStatus @default(active)
+  isOnline        Boolean   @default(false)
+  lastSeen        DateTime?
+  assignedFluxUrl String?
+  scheduledFluxAt DateTime?
+  boxType         String?   // "pediatre" | "coiffeur" | "pharmacie" | "restaurant" | "gym" | "general" | …
+  fluxLabel       String?   // libellé du flux actif ex: "Contenu enfants Sousse"
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  city            City      @relation(fields: [cityId], references: [id], onDelete: Cascade)
+  partner         Partner?  @relation(fields: [partnerId], references: [id])
+  user            User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+  logs            BoxLog[]
+  playbacks       ContentPlayback[]
+  dailyStats      BoxDailyStats[]
+
+  @@index([cityId, boxType])
+  @@map("boxes")
+}
+
+model BoxLog {
+  id           Int      @id @default(autoincrement())
+  boxId        Int
+  event        String   // "login", "logout", "ping", "flux_change"
+  ipAddress    String?
+  details      String?
+  durationSec  Int      @default(0)
+  timestamp    DateTime @default(now())
+  box          Box      @relation(fields: [boxId], references: [id], onDelete: Cascade)
+
+  @@index([boxId])
+  @@index([timestamp])
+  @@map("box_logs")
+}
+
+model Message {
+  id         Int      @id @default(autoincrement())
+  fromUserId Int
+  toUserId   Int?
+  content    String
+  isRead     Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  from       User     @relation("MessageFrom", fields: [fromUserId], references: [id], onDelete: Cascade)
+  to         User?    @relation("MessageTo", fields: [toUserId], references: [id], onDelete: SetNull)
+
+  @@index([fromUserId, toUserId])
+  @@index([toUserId, isRead])
+  @@map("messages")
+}
+
+model Notification {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  type      String
+  title     String
+  message   String
+  metadata  String?
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead])
+  @@index([createdAt])
+  @@map("notifications")
+}
+
+model Subscription {
+  id              Int                  @id @default(autoincrement())
+  userId          Int                  @unique
+  planId          String
+  planName        String
+  amount          Float
+  status          SubscriptionStatus   @default(active)
+  startDate       DateTime             @default(now())
+  nextBillingDate DateTime
+  paidAt          DateTime?
+  createdAt       DateTime             @default(now())
+  updatedAt       DateTime             @updatedAt
+  transactions    PaymentTransaction[]
+  user            User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("subscriptions")
+}
+
+model PaymentTransaction {
+  id              Int           @id @default(autoincrement())
+  userId          Int
+  subscriptionId  Int?
+  planId          String
+  amount          Float
+  currency        String        @default("TND")
+  status          PaymentStatus @default(pending)
+  flouciPaymentId String?       @unique
+  flouciPayUrl    String?
+  flouciReceiptId String?       @unique
+  failureReason   String?
+  paidAt          DateTime?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  subscription    Subscription? @relation(fields: [subscriptionId], references: [id])
+  user            User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([flouciPaymentId])
+  @@index([status])
+  @@map("payment_transactions")
+}
+
+model Reward {
+  id             Int                @id @default(autoincrement())
+  partnerId      Int
+  title          String
+  description    String             @default("")
+  category       String             @default("")
+  coinsRequired  Int
+  discountValue  Float              @default(0)
+  discountType   RewardDiscountType @default(percentage)
+  maxRedemptions Int?
+  usedCount      Int                @default(0)
+  expiresAt      DateTime?
+  isActive       Boolean            @default(true)
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+  redemptions    RewardRedemption[]
+  partner        Partner            @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+
+  @@index([partnerId])
+  @@index([isActive])
+  @@map("rewards")
+}
+
+model RewardRedemption {
+  id         Int       @id @default(autoincrement())
+  rewardId   Int?
+  userId     Int
+  coinsSpent Int
+  couponCode String    @unique
+  usedAt     DateTime?
+  createdAt  DateTime  @default(now())
+  reward     Reward?   @relation(fields: [rewardId], references: [id], onDelete: SetNull)
+  user       User      @relation("RewardUser", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([rewardId])
+  @@map("reward_redemptions")
+}
+
+model AdWatchLog {
+  id           Int      @id @default(autoincrement())
+  userId       Int
+  adId         Int?
+  gameId       Int?
+  watchToken   String   @unique
+  watchedSec   Int
+  pointsEarned Int      @default(0)
+  createdAt    DateTime @default(now())
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([createdAt])
+  @@map("ad_watch_logs")
+}
+
+model SocialPost {
+  id             Int           @id @default(autoincrement())
+  partnerId      Int
+  network        SocialNetwork
+  status         String        @default("draft")
+  content        String
+  imageUrl       String?
+  hashtags       Json          @default("[]")
+  originalPrompt String?
+  scheduledAt    DateTime?
+  publishedAt    DateTime?
+  platformPostId String?
+  platformUrl    String?
+  error          String?
+  likesCount     Int           @default(0)
+  commentsCount  Int           @default(0)
+  sharesCount    Int           @default(0)
+  reachCount     Int           @default(0)
+  mediaMetadata  String?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  partner        Partner       @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+
+  @@index([partnerId])
+  @@index([status])
+  @@index([network])
+  @@map("social_posts")
+}
+
+model AutoReplyConfig {
+  id                  Int      @id @default(autoincrement())
+  partnerId           Int      @unique
+  whatsappEnabled     Boolean  @default(false)
+  messengerEnabled    Boolean  @default(false)
+  instagramDmEnabled  Boolean  @default(false)
+  instagramCmtEnabled Boolean  @default(false)
+  tiktokCmtEnabled    Boolean  @default(false)
+  brandName           String   @default("")
+  aiRole              String   @default("assistant virtuel")
+  aiMission           String   @default("")
+  tone                String   @default("friendly")
+  language            String   @default("auto")
+  phoneNumber         String   @default("")
+  email               String   @default("")
+  address             String   @default("")
+  businessHours       String   @default("")
+  escalationMessage   String   @default("Je transmets votre demande à notre équipe.")
+  websiteUrl          String   @default("")
+  scrapedContent      String   @default("")
+  customPricing       String   @default("")
+  faqJson             String   @default("[]")
+  customInstructions  String   @default("")
+  wabaPhoneNumberId   String?
+  wabaAccessToken     String?
+  whatsappVerifyToken String?
+  facebookPageToken   String?
+  facebookPageId      String?
+  instagramAccountId  String?
+  tiktokAccessToken   String?
+  tiktokOpenId        String?
+  openaiKeyValid      Boolean  @default(false)
+  whatsappKeyValid    Boolean  @default(false)
+  facebookKeyValid    Boolean  @default(false)
+  instagramKeyValid   Boolean  @default(false)
+  tiktokKeyValid      Boolean  @default(false)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+  partner             Partner  @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+
+  @@map("auto_reply_configs")
+}
+
+model Invoice {
+  id          Int      @id @default(autoincrement())
+  partnerId   Int
+  amount      Float
+  status      String   @default("pending")
+  description String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  ads         Ad[]
+  partner     Partner  @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+
+  @@index([partnerId])
+  @@index([status])
+  @@map("invoices")
+}
+
+model Reservation {
+  id        Int      @id @default(autoincrement())
+  partnerId Int
+  userId    Int
+  date      DateTime
+  status    String   @default("pending")
+  service   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  partner   Partner  @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+  user      User     @relation("ReservationUser", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([partnerId])
+  @@index([userId])
+  @@index([status])
+  @@map("reservations")
+}
+
+model BroadcastPlaylist {
+  id        Int             @id @default(autoincrement())
+  cityId    Int
+  name      String
+  status    BroadcastStatus @default(active)
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+  items     BroadcastItem[]
+  city      City            @relation(fields: [cityId], references: [id], onDelete: Cascade)
+
+  @@index([cityId])
+  @@map("broadcast_playlists")
+}
+
+model BroadcastItem {
+  id         Int               @id @default(autoincrement())
+  playlistId Int
+  adId       Int
+  position   Int
+  createdAt  DateTime          @default(now())
+  ad         Ad                @relation(fields: [adId], references: [id], onDelete: Cascade)
+  playlist   BroadcastPlaylist @relation(fields: [playlistId], references: [id], onDelete: Cascade)
+
+  @@index([playlistId])
+  @@index([adId])
+  @@map("broadcast_items")
+}
+
+model AdBroadcastLog {
+  id        Int      @id @default(autoincrement())
+  adId      Int
+  boxId     Int?
+  cityId    Int?
+  timestamp DateTime @default(now())
+  duration  Int
+  ad        Ad       @relation(fields: [adId], references: [id], onDelete: Cascade)
+
+  @@index([adId])
+  @@index([timestamp])
+  @@map("ad_broadcast_logs")
+}
+
+model LuckyDrawResult {
+  id          Int      @id @default(autoincrement())
+  gameId      Int
+  userId      Int
+  lotWon      String
+  winnersJson Json     @default("[]")
+  createdAt   DateTime @default(now())
+  game        Game     @relation(fields: [gameId], references: [id], onDelete: Cascade)
+
+  @@index([gameId])
+  @@index([userId])
+  @@map("lucky_draw_results")
+}
+
+model ReferralEvent {
+  id            Int      @id @default(autoincrement())
+  referrerId    Int
+  referredId    Int
+  platform      String?
+  coinsAwarded  Int      @default(0)
+  milestone     String?
+  createdAt     DateTime @default(now())
+  referrer      User     @relation("ReferrerEvents", fields: [referrerId], references: [id])
+  referred      User     @relation("ReferredEvents", fields: [referredId], references: [id])
+
+  @@unique([referrerId, referredId])
+  @@map("referral_events")
+}
+
+model ShareEvent {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  gameId    Int?
+  platform  String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id])
+
+  @@map("share_events")
+}
+
+enum UserRole {
+  user
+  partner
+  admin
+  box
+}
+
+enum GameStatus {
+  pending
+  active
+  rejected
+  completed
+}
+
+enum GameType {
+  qr_code
+  lucky_draw
+  treasure_hunt
+  advent_calendar
+  photo_contest
+  wheel
+  quiz
+  scratch
+  memory
+  vote
+  flash_deal
+}
+
+enum AdStatus {
+  pending
+  approved
+  rejected
+}
+
+enum PaymentStatus {
+  unpaid
+  pending
+  paid
+  failed
+}
+
+enum ParticipationStatus {
+  pending
+  won
+  lost
+  validated
+}
+
+enum OfferType {
+  percentage
+  fixed_amount
+  free_item
+}
+
+enum PartnerValidationStatus {
+  pending
+  approved
+  rejected
+}
+
+enum BoxStatus {
+  active
+  offline
+  maintenance
+  blocked
+}
+
+enum NotificationType {
+  system
+  validation
+  promotion
+  message
+  flash_deal
+}
+
+enum SubscriptionStatus {
+  active
+  inactive
+  cancelled
+  expired
+}
+
+enum RewardDiscountType {
+  percentage
+  fixed_amount
+}
+
+enum SocialNetwork {
+  facebook
+  instagram
+  tiktok
+  whatsapp
+  linkedin
+}
+
+enum BroadcastStatus {
+  active
+  inactive
+  archived
+}
+
+// ── ANALYTICS MODELS ────────────────────────────────────────────────────────
+
+// Tracking de chaque lecture de contenu sur une box
+model ContentPlayback {
+  id           String   @id @default(uuid())
+  boxId        Int
+  partnerId    Int?
+  contentUrl   String
+  contentLabel String?  // libellé du flux (ex: "Contenu pédiatre Sousse")
+  startedAt    DateTime
+  endedAt      DateTime?
+  duration     Int?     // secondes effectives
+  cityId       Int?
+
+  box          Box      @relation(fields: [boxId], references: [id], onDelete: Cascade)
+  city         City?    @relation(fields: [cityId], references: [id])
+
+  @@index([boxId, startedAt])
+  @@index([partnerId, startedAt])
+  @@index([cityId, startedAt])
+  @@map("content_playbacks")
+}
+
+// Agrégat journalier par box (calculé par cron)
+model BoxDailyStats {
+  id             String   @id @default(uuid())
+  boxId          Int
+  date           DateTime // minuit du jour concerné
+  uptimeSec      Int      @default(0)  // secondes en ligne
+  playbackSec    Int      @default(0)  // secondes de diffusion réelle
+  offlineSec     Int      @default(0)  // secondes hors ligne (86400 - uptime)
+  pingCount      Int      @default(0)
+  fluxChanges    Int      @default(0)
+
+  box            Box      @relation(fields: [boxId], references: [id], onDelete: Cascade)
+
+  @@unique([boxId, date])
+  @@index([boxId])
+  @@index([date])
+  @@map("box_daily_stats")
+}
+
+// Agrégat journalier par partenaire (calculé par cron)
+model PartnerDailyStats {
+  id             String   @id @default(uuid())
+  partnerId      Int
+  date           DateTime
+  totalDisplays  Int      @default(0) // nombre de lectures
+  totalDuration  Int      @default(0) // secondes totales
+  uniqueBoxes    Int      @default(0) // nb boxes distinctes
+  uniqueCities   Int      @default(0) // nb villes distinctes
+
+  @@unique([partnerId, date])
+  @@index([partnerId])
+  @@index([date])
+  @@map("partner_daily_stats")
+}

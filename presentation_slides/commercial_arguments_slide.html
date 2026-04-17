@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      .slide-container { 
+        width: 1280px; 
+        min-height: 720px; 
+        background: #0a0a0f; 
+        color: #F3F4F6; 
+        font-family: 'DM Sans', sans-serif;
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+      }
+      
+      .header {
+        padding-top: 60px;
+        padding-left: 80px;
+        margin-bottom: 50px;
+      }
+
+      h2 {
+        font-family: 'Syne', sans-serif;
+        font-size: 48px;
+        font-weight: 800;
+        font-style: italic;
+        color: #00F5FF;
+        line-height: 1.1;
+        text-transform: uppercase;
+        letter-spacing: -1px;
+        transform: skewX(-5deg);
+      }
+
+      /* Two-column responsive layout to reduce vertical stacking */
+      .arguments-container {
+        padding-left: 80px;
+        padding-right: 80px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 18px 30px; /* row-gap 18, column-gap 30 */
+      }
+
+      .arg-row {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        padding: 16px; /* reduced inner padding */
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        border-radius: 4px;
+        position: relative;
+        transform: skewX(-2deg);
+        width: calc(50% - 15px); /* two columns */
+      }
+
+      .arg-row:nth-child(even) {
+        margin-left: 0; /* avoid extra horizontal offset in two-column layout */
+        border-left: 4px solid #FF2D6B;
+        background: rgba(255, 45, 107, 0.05);
+      }
+
+      .arg-row:nth-child(odd) {
+        border-left: 4px solid #00F5FF;
+        background: rgba(0, 245, 255, 0.05);
+      }
+
+      .icon-circle {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        flex-shrink: 0;
+      }
+
+      .icon-cyan { background: rgba(0, 245, 255, 0.1); color: #00F5FF; border: 1px solid #00F5FF; }
+      .icon-pink { background: rgba(255, 45, 107, 0.1); color: #FF2D6B; border: 1px solid #FF2D6B; }
+
+      .arg-text {
+        font-family: 'Syne', sans-serif;
+        font-size: 32px;
+        font-weight: 800;
+        font-style: italic;
+        line-height: 1.2;
+      }
+
+      .highlight-yellow { color: #FFE033; }
+
+      .footer-tag {
+        position: absolute;
+        bottom: 40px;
+        right: 80px;
+        font-family: 'Syne', sans-serif;
+        font-size: 24px;
+        font-weight: 800;
+        color: #FF2D6B;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+      }
+    </style>
+</head>
+<body>
+    <div class="slide-container">
+        <div class="header">
+            <h2>Arguments commerciaux : "Ne vendez plus, engagez !"</h2>
+        </div>
+
+        <div class="arguments-container">
+            <div class="arg-row">
+                <div class="icon-circle icon-cyan">
+                    <i class="fas fa-gamepad"></i>
+                </div>
+                <div class="arg-text">
+                    Transformez vos clients en <span class="highlight-yellow">joueurs</span>, et vos ventes en <span class="highlight-yellow">scores</span> !
+                </div>
+            </div>
+
+            <div class="arg-row">
+                <div class="icon-circle icon-pink">
+                    <i class="fas fa-database"></i>
+                </div>
+                <div class="arg-text">
+                    Des <span class="highlight-yellow">données réelles</span>, pas des suppositions marketing.
+                </div>
+            </div>
+
+            <div class="arg-row">
+                <div class="icon-circle icon-cyan">
+                    <i class="fas fa-play"></i>
+                </div>
+                <div class="arg-text">
+                    Soyez le <span class="highlight-yellow">jeu</span>, pas seulement la publicité interrompue.
+                </div>
+            </div>
+
+            <div class="arg-row">
+                <div class="icon-circle icon-pink">
+                    <i class="fas fa-chart-pie"></i>
+                </div>
+                <div class="arg-text">
+                    Un impact <span class="highlight-yellow">mémorable</span> pour un ROI mesurable.
+                </div>
+            </div>
+        </div>
+
+        <div class="footer-tag">AdGame Pro // Impact Maximal</div>
+    </div>
+</body>
+</html>
